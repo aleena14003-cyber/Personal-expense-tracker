@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpendWise - Personal Expense Tracker</title>
+  <!-- Google Fonts for premium typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome for beautiful Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <!-- Header Section with Theme Toggle -->
+  <header role="banner" class="app-header">
+    <div class="header-container">
+      <div class="logo">
+        <i class="fa-solid fa-wallet-giftcard logo-icon" aria-hidden="true"></i>
+        <h1>SpendWise</h1>
+      </div>
+      <div class="header-actions">
+        <button id="theme-toggle" class="btn-icon" aria-label="Toggle dark/light theme" title="Toggle Theme">
+          <i class="fa-solid fa-sun icon-sun" aria-hidden="true"></i>
+          <i class="fa-solid fa-moon icon-moon" aria-hidden="true"></i>
+        </button>
+        <button id="add-expense-btn" class="btn btn-primary" aria-haspopup="dialog" aria-controls="expense-modal">
+          <i class="fa-solid fa-plus" aria-hidden="true"></i>
+          <span>Add Expense</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main role="main" class="app-container">
+    <!-- Top Row: Summary & Charts -->
+    <section class="summary-section" aria-labelledby="summary-heading">
+      <div class="summary-card glass-card">
+        <div class="summary-header">
+          <h2 id="summary-heading">Monthly Summary</h2>
+          <span id="current-month-lbl" class="badge">June 2026</span>
+        </div>
+        <div class="summary-content">
+          <div class="total-spent-container">
+            <span class="label">Total Spent</span>
+            <span id="total-spent-val" class="amount-large">₹0.00</span>
+          </div>
+          <div class="chart-container" aria-label="Category distribution chart" role="img" id="chart-accessibility-desc">
+            <!-- SVG Donut Chart -->
+            <svg id="donut-chart" viewBox="0 0 100 100" width="160" height="160" aria-hidden="true">
+              <circle cx="50" cy="50" r="40" fill="transparent" stroke="var(--bg-card-border)" stroke-width="12"></circle>
+              <!-- Dynamic segments will be inserted here -->
+              <circle id="chart-center" cx="50" cy="50" r="30" fill="var(--bg-card)"></circle>
+            </svg>
+            <div id="chart-center-text" class="chart-center-text" aria-hidden="true">
+              <span id="chart-percent">0%</span>
+              <span class="subtext">Breakdown</span>
+            </div>
+          </div>
+          <div class="category-legend" id="category-legend-list">
+            <!-- Dynamic Category List Legend -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Row: Filters & Expenses List -->
+    <div class="dashboard-grid">
+      <!-- Filter Card -->
+      <aside class="filters-card glass-card" aria-labelledby="filters-heading">
+        <h2 id="filters-heading"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Filters</h2>
+        <form id="filters-form" class="filters-form" novalidate>
+          <div class="form-group">
+            <label for="filter-search">Search Description</label>
+            <div class="input-icon-wrapper">
+              <i class="fa-solid fa-magnifying-glass input-icon" aria-hidden="true"></i>
+              <input type="text" id="filter-search" placeholder="Search title..." aria-label="Search description">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="filter-category">Category</label>
+            <select id="filter-category" aria-label="Filter by category">
+              <option value="">All Categories</option>
+              <option value="food">Food</option>
+              <option value="transport">Transport</option>
+              <option value="shopping">Shopping</option>
+              <option value="bills">Bills</option>
+              <option value="entertainment">Entertainment</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="filter-date-from">Date From</label>
+            <input type="date" id="filter-date-from" aria-label="Filter from date">
+          </div>
+
+          <div class="form-group">
+            <label for="filter-date-to">Date To</label>
+            <input type="date" id="filter-date-to" aria-label="Filter to date">
+          </div>
+
+          <button type="button" id="clear-filters-btn" class="btn btn-secondary btn-full">
+            <i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i> Clear Filters
+          </button>
+        </form>
+      </aside>
+
+      <!-- Expenses Table/List Card -->
+      <section class="expenses-list-card glass-card" aria-labelledby="list-heading">
+        <div class="list-header">
+          <h2 id="list-heading">Expenses Log</h2>
+          <span id="expenses-count" class="badge">0 items</span>
+        </div>
+
+        <div id="expenses-list" class="expenses-list" role="feed" aria-busy="false">
+          <!-- Dynamically populated expenses -->
+        </div>
+
+        <!-- Empty State View -->
+        <div id="empty-state" class="empty-state hidden" aria-live="polite">
+          <div class="empty-illustration">
+            <i class="fa-solid fa-receipt" aria-hidden="true"></i>
+          </div>
+          <h3>No expenses found</h3>
+          <p>Try clearing your active filters or log a new expense to get started.</p>
+          <button id="empty-reset-btn" class="btn btn-secondary">
+            Reset Filters
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Add/Edit Expense Dialog Modal -->
+  <div id="expense-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-desc">
+    <div class="modal-content glass-card">
+      <button id="modal-close" class="modal-close-btn" aria-label="Close modal">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+      
+      <h2 id="modal-title">Add Expense</h2>
+      <p id="modal-desc" class="sr-only">Form to enter title, amount, category and date of the expense.</p>
+
+      <form id="expense-form" class="modal-form" novalidate>
+        <input type="hidden" id="expense-id">
+        
+        <div class="form-group">
+          <label for="expense-title">Title *</label>
+          <input type="text" id="expense-title" placeholder="e.g. Coffee at Starbucks" required maxlength="100">
+          <span class="error-msg" id="title-error" aria-live="polite"></span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="expense-amount">Amount (₹) *</label>
+            <input type="number" id="expense-amount" placeholder="0.00" step="0.01" min="0.01" required>
+            <span class="error-msg" id="amount-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="expense-category">Category *</label>
+            <select id="expense-category" required>
+              <option value="" disabled selected>Select Category</option>
+              <option value="food">Food</option>
+              <option value="transport">Transport</option>
+              <option value="shopping">Shopping</option>
+              <option value="bills">Bills</option>
+              <option value="entertainment">Entertainment</option>
+              <option value="other">Other</option>
+            </select>
+            <span class="error-msg" id="category-error" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="expense-date">Date</label>
+          <input type="date" id="expense-date">
+          <small class="field-note">Date must be between Jan 1, 2000 and one year from today.</small>
+          <span class="error-msg" id="date-error" aria-live="polite"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="expense-note">Note (Optional)</label>
+          <textarea id="expense-note" placeholder="Add details or description..." rows="2" maxlength="500"></textarea>
+          <span class="error-msg" id="note-error" aria-live="polite"></span>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="modal-cancel-btn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="modal-submit-btn" class="btn btn-primary">Save Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div id="toast-container" class="toast-container" aria-live="assertive"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
